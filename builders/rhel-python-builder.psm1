@@ -80,7 +80,9 @@ class RhelPythonBuilder : NixPythonBuilder {
             "gdbm-devel",
             "xz-devel",
             "libffi-devel",
-            "tk-devel"
+            "tk-devel",
+            "libuuid-devel",
+            "libzstd-devel"
         ) | ForEach-Object {
             Execute-Command -Command "sudo dnf install -y $_"
         }
