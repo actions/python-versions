@@ -9,10 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Create release for Python ${{ github.event.client_payload.ToolVersion }}
-      uses: actions/create-release@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.event.client_payload.TagName }}
-        release_name: ${{ github.event.client_payload.ToolVersion }}
-        body: ${{ github.event.client_payload.ReleaseBody }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG_NAME: ${{ github.event.client_payload.TagName }}
+        RELEASE_NAME: ${{ github.event.client_payload.ToolVersion }}
+        RELEASE_BODY: ${{ github.event.client_payload.ReleaseBody }}
+      run: |
+        gh release create "$TAG_NAME" \
+          --repo "$GITHUB_REPOSITORY" \
+          --title "$RELEASE_NAME" \
+          --notes "$RELEASE_BODY"
