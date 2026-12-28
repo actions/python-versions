@@ -26,7 +26,7 @@ jobs:
         Import-Module Pester
         Invoke-Pester -Configuration @{
           Run = @{
-            Path = "tests/ManifestConfig.Tests.ps1"
+            Path = @("tests/ManifestConfig.Tests.ps1", "tests/PythonBuildModules.Tests.ps1")
             Exit = $true
           }
         }
