@@ -14,30 +14,7 @@ Import-Module (Join-Path $PSScriptRoot "../helpers/common-helpers.psm1")
 Import-Module (Join-Path $PSScriptRoot "../builders/python-version.psm1")
 
 BeforeAll {
-    function Analyze-MissingModules([string] $buildOutputLocation) {
-        $searchStringStart = "Failed to build these modules:"
-        $searchStringEnd = "running build_scripts"
-        $pattern = "$searchStringStart(.*?)$searchStringEnd"
-
-        $buildContent = Get-Content -Path $buildOutputLocation
-        $splitBuiltOutput = $buildContent -split "\n";
-
-        ### Search for missing modules that are displayed between the search strings
-        $regexMatch = [regex]::match($SplitBuiltOutput, $Pattern)
-        if ($regexMatch.Success)
-        {
-            $module = $regexMatch.Groups[1].Value.Trim()
-            Write-Host "Failed missing modules:"
-            Write-Host $module
-            if ( ($module -eq "_tkinter") -and ( [semver]"$($Version.Major).$($Version.Minor)" -ge [semver]"3.10" -and $Version.PreReleaseLabel ) ) {
-                Write-Host "$module $Version ignored"
-            } else {
-                return 1
-            }
-        }
-
-        return 0
-    }
+    . (Join-Path $PSScriptRoot "python-build-modules.ps1")
 }
 
 Describe "Tests" {
@@ -104,7 +81,8 @@ Describe "Tests" {
 
         It "Check for failed modules in build_output" {
             $buildOutputLocation = Join-Path $env:RUNNER_TEMP "build_output.txt"
-            Analyze-MissingModules $buildOutputLocation | Should -Be 0
+            $failures = @(Get-PythonBuildModuleFailures -Path $buildOutputLocation -Version $Version -Platform $Platform)
+            $failures | Should -BeNullOrEmpty
         }
 
         It "Check if all required python modules are installed"  {
